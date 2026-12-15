@@ -22,3 +22,5 @@ y la comprobación del Deployment. No pegues contraseñas ni tokens.
 | 4 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT count(*) FROM productos;"` | Contar filas antes de parar | 3 |
 | 4 | `docker compose down` y `docker compose up -d` (sin `-v`) | Recrear los contenedores conservando el volumen | Contenedores recreados; `postgres` pasa a `healthy` |
 | 4 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"` | Que los datos siguen tras recrear los contenedores | Las mismas 3 filas (`evidencias/06-persistencia.png`) |
+| 5 | `docker build -t airflow-etl:1.0 .` | Construir la imagen con el DAG y el CSV | Imagen `airflow-etl:1.0` creada |
+| 5 | `docker run --rm --entrypoint ls airflow-etl:1.0 -l /opt/airflow/dags /opt/airflow/data` | Que el DAG y el CSV están dentro de la imagen | `etl_productos.py` y `productos.csv` en sus rutas (`evidencias/07-imagen-contenido.png`) |
