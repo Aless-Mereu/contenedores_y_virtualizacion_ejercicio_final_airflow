@@ -1,8 +1,21 @@
 # Comandos y resultados
 
-| Fase | Comando o acción | Qué quería comprobar | Resultado observado |
-|---|---|---|---|
-
 Registra los comandos principales en orden. Incluye la ejecución del DAG, la
 consulta a PostgreSQL, la prueba de persistencia, la construcción de la imagen
 y la comprobación del Deployment. No pegues contraseñas ni tokens.
+
+
+| Fase | Comando o acción | Qué quería comprobar | Resultado observado |
+|---|---|---|---|
+| 2 | `docker info --format "{{.ServerVersion}}"` | Docker está listo | Devuelve la versión (28.5.1) |
+| 2 | `docker compose config -q` | La sintaxis del compose es válida | Sin salida: válido |
+| 2 | `docker compose up -d` y `docker compose ps` |  los contenedores arrancan | `postgres` (healthy) y `airflow` en Up |
+| 2 | `docker compose logs --tail=100 airflow` | El arranque no da errores ni pide credenciales | Solo mensajes de migración y creación de tablas de Airflow |
+| 2 | Trigger del DAG `etl_productos` en http://localhost:8082 | La ETL corre de principio a fin | `extraer` y `transformar` OK, `cargar` falla con `Connection refused` a `localhost:5432` (`evidencias/01-fallo-dag.png`, `02-fallo-log.png`) |
+| 2 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT count(*) FROM productos;"` | Si se cargó algo | `relation "productos" does not exist`: no se cargó nada (`evidencias/03-tabla-no-existe.png`) |
+| 3 | Editar `docker-compose.yml` (`ETL_DB_HOST: postgres`) y borrar `ETL_DB_HOST` de `.env.example` y `.env` | Corregir la causa del fallo | Cambios aplicados |
+| 3 | `docker compose config -q` | Que el compose sigue siendo válido | Sin salida: válido |
+| 3 | `docker compose up -d` | Recrear `airflow` con la variable nueva | `airflow` recreado |
+| 3 | `docker compose exec airflow printenv ETL_DB_HOST` | Que el contenedor ve el valor correcto | `postgres` |
+| 3 | Trigger de `etl_productos` | Que ahora `cargar` funciona | Las 3 tareas en verde (`evidencias/04-dag-ok.png`) |
+| 3 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"` | Resultado de la ETL | 3 filas: TECLADO 24.20, RATON 12.10, PANTALLA 121.00 (`evidencias/05-resultado-sql.png`) |
