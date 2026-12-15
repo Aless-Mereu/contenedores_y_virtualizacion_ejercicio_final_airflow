@@ -19,3 +19,6 @@ y la comprobación del Deployment. No pegues contraseñas ni tokens.
 | 3 | `docker compose exec airflow printenv ETL_DB_HOST` | Que el contenedor ve el valor correcto | `postgres` |
 | 3 | Trigger de `etl_productos` | Que ahora `cargar` funciona | Las 3 tareas en verde (`evidencias/04-dag-ok.png`) |
 | 3 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"` | Resultado de la ETL | 3 filas: TECLADO 24.20, RATON 12.10, PANTALLA 121.00 (`evidencias/05-resultado-sql.png`) |
+| 4 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT count(*) FROM productos;"` | Contar filas antes de parar | 3 |
+| 4 | `docker compose down` y `docker compose up -d` (sin `-v`) | Recrear los contenedores conservando el volumen | Contenedores recreados; `postgres` pasa a `healthy` |
+| 4 | `docker compose exec postgres psql -U airflow -d datos -c "SELECT id, nombre, precio_con_iva FROM productos ORDER BY id;"` | Que los datos siguen tras recrear los contenedores | Las mismas 3 filas (`evidencias/06-persistencia.png`) |

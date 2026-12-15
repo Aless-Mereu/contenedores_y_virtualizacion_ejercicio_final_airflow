@@ -36,6 +36,10 @@ la ejecución y de los resultados.
 Describe el resultado de detener y volver a iniciar Compose. Indica también
 cómo detener el proyecto sin borrar los datos y qué comando los eliminaría.
 
+- Los datos viven en el volumen con nombre postgres_data, no en el contenedor.
+- Detener sin perder datos: docker compose stop (pausa) o docker compose down (elimina contenedores y red, conserva el volumen).
+- Borrar también los datos: docker compose down -v.
+
 ## Imagen de Docker y Deployment local
 
 Documenta cómo construiste `airflow-etl:1.0`, verificaste el DAG y el CSV
