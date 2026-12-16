@@ -30,6 +30,5 @@ y la comprobación del Deployment. No pegues contraseñas ni tokens.
 | 6 | `minikube image load airflow-etl:1.0` | Poner la imagen local dentro del clúster | Imagen cargada |
 | 6 | `kubectl apply -f k8s/airflow-deployment.yaml` | Crear el Deployment | `deployment.apps/airflow-etl created` |
 | 6 | `kubectl rollout status deployment/airflow-etl --timeout=300s` y `kubectl get pods` | Que el pod arranca y pasa la sonda de readiness | Rollout correcto; pod `1/1 Running`, 0 reinicios (`evidencias/09-pod-running.png`) |
-| 6 | `kubectl port-forward deployment/airflow-etl 8083:8080` | Acceder a la interfaz de Airflow | UI en http://localhost:8083 con el DAG `etl_productos` listado, sin ejecutarlo (`evidencias/08-minikube-ui.png`) |
 | 6 | `kubectl exec deployment/airflow-etl -- printenv` (filtrando `ETL_DB`) y log de la tarea `cargar` | Qué pasa si se lanza el DAG en Minikube (prueba no prevista; la ETL solo corre en Compose) | Sin variables `ETL_DB_*`; `cargar` falla con `KeyError: 'ETL_DB_HOST'`, comportamiento esperado (ver `FALLOS.md`) |
 | 6 | `kubectl delete -f k8s/airflow-deployment.yaml` y `kubectl get pods` | Retirar el Deployment | Deployment eliminado; sin pods |
